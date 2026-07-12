@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAMS Prep — ACAMS Exam Study App</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #1a2332;
+    --muted: #5a6a80;
+    --accent: #0e5a8a;
+    --accent-ink: #ffffff;
+    --line: #dde4ec;
+    --good: #1a7f4e;
+    --good-bg: #e8f5ee;
+    --bad: #b3352e;
+    --bad-bg: #fbeceb;
+    --chip: #e8eef5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161d;
+      --card: #1c232e;
+      --ink: #e8edf4;
+      --muted: #94a3b8;
+      --accent: #4da3d8;
+      --accent-ink: #0e1620;
+      --line: #2c3745;
+      --good: #4ecb8d;
+      --good-bg: #17301f;
+      --bad: #f08a84;
+      --bad-bg: #3a1f1d;
+      --chip: #263140;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { text-align: center; margin-bottom: 22px; }
+  header h1 { font-size: 1.55rem; letter-spacing: 0.2px; }
+  header p { color: var(--muted); margin-top: 6px; font-size: 0.93rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .banner { font-size: 0.88rem; color: var(--muted); }
+  .banner strong { color: var(--ink); }
+  .mode-card { cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
+  .mode-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .mode-card h2 { font-size: 1.05rem; margin-bottom: 4px; }
+  .mode-card p { color: var(--muted); font-size: 0.9rem; }
+  .chip {
+    display: inline-block;
+    background: var(--chip);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .section-label { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin: 22px 0 10px; }
+  .progress-track { height: 6px; background: var(--line); border-radius: 999px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; width: 0; transition: width 0.25s ease; }
+  .q-meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+  .q-stem { font-size: 1.03rem; font-weight: 600; margin-bottom: 16px; }
+  .opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--card);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 0.94rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.1s ease;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--good); background: var(--good-bg); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .explain { border-radius: 10px; padding: 14px 16px; margin-top: 14px; font-size: 0.92rem; display: none; }
+  .explain.good { background: var(--good-bg); border: 1px solid var(--good); }
+  .explain.bad { background: var(--bad-bg); border: 1px solid var(--bad); }
+  .explain strong { display: block; margin-bottom: 4px; }
+  .btn {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 26px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .score-big { font-size: 2.6rem; font-weight: 700; text-align: center; margin: 10px 0 4px; }
+  .score-sub { text-align: center; color: var(--muted); margin-bottom: 20px; }
+  .pass-tag { display: block; text-align: center; font-weight: 700; margin-bottom: 16px; }
+  .pass-tag.pass { color: var(--good); }
+  .pass-tag.fail { color: var(--bad); }
+  .domain-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+  .domain-row:last-child { border-bottom: none; }
+  .domain-score { font-weight: 700; white-space: nowrap; }
+  .review-item { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; font-size: 0.9rem; }
+  .review-item .rq { font-weight: 600; margin-bottom: 6px; }
+  .review-item .ra { margin-bottom: 4px; }
+  .review-item .wrongtxt { color: var(--bad); }
+  .review-item .righttxt { color: var(--good); }
+  .review-item .rwhy { color: var(--muted); margin-top: 6px; }
+  .hidden { display: none; }
+  footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 CAMS Prep</h1>
+    <p>Study companion for the Certified Anti-Money Laundering Specialist exam</p>
+  </header>
+
+  <section id="home">
+    <div class="card banner">
+      <strong>The real CAMS exam:</strong> 120 questions, 3.5 hours, pass mark 75. Four domains:
+      Risks &amp; Methods of Financial Crime (30%) · Global AFC Frameworks, Governance &amp; Regulations (20%) ·
+      Building an AFC Compliance Program (30%) · Tools &amp; Technologies (20%). Electives (such as the UK
+      Regulatory Framework) are valuable study material but are not part of the exam blueprint.
+    </div>
+
+    <div class="card mode-card" onclick="startMock()">
+      <span class="chip">Mock Exam</span>
+      <h2>🎓 Blueprint-Weighted Mock Exam</h2>
+      <p>40 questions sampled from the four exam domains in the official 30/20/30/20 weighting — no question appears twice. Aim for 75%+.</p>
+    </div>
+    <div class="card mode-card" onclick="startAll()">
+      <span class="chip">Complete Review</span>
+      <h2>📖 Full Material Review</h2>
+      <p id="allCount">Every question in the bank, module by module — complete coverage of the study materials in one long session.</p>
+    </div>
+
+    <div class="section-label">Study by module (mirrors the Study Guide v7.0 + electives)</div>
+    <div id="moduleList"></div>
+  </section>
+
+  <section id="play" class="hidden">
+    <div class="progress-track"><div class="progress-fill" id="bar"></div></div>
+    <div class="card">
+      <div class="q-meta" id="qMeta"></div>
+      <div class="q-stem" id="qStem"></div>
+      <div id="opts"></div>
+      <div class="explain" id="explain"></div>
+      <div class="btn-row">
+        <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">Next question →</button>
+        <button class="btn ghost" onclick="quitToResults()">End session</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="card">
+      <div class="score-big" id="scoreBig"></div>
+      <span class="pass-tag" id="passTag"></span>
+      <div class="score-sub" id="scoreSub"></div>
+      <div id="domainBreakdown"></div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn" onclick="restartSame()">Try again</button>
+        <button class="btn ghost" onclick="goHome()">Back to menu</button>
+      </div>
+    </div>
+    <div id="reviewWrap" class="card hidden">
+      <div class="section-label" style="margin-top:0">Review your incorrect answers</div>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+
+  <footer>Study aid built from the CAMS Study Guide v7.0, Candidate Handbook, and UK AML Regulatory Framework elective.<br>Not affiliated with ACAMS. Good luck on your exam! 🍀</footer>
+</div>
+
+<script>
+// dom: A/B/C/D = CAMS exam domains; E = elective; X = exam logistics
+const MODULES = [
+{ name: "Money Laundering & Financial Crime", dom: "A", qs: [
+  { q: "Money laundering is best defined as:", opts: ["Any transfer of money between two jurisdictions","The process of disguising the criminal origin of funds so they appear legitimate","The theft of funds from a financial institution by an insider","Avoiding tax through aggressive but legal structuring"], a: 1, why: "Laundering is about concealing the illicit source of criminal proceeds so the money can be used as if it were legitimate. The other options describe transfers, fraud, and tax avoidance." },
+  { q: "Criminal proceeds are wired through a chain of accounts in several jurisdictions, converted into securities, and moved through shell companies. This activity corresponds to which stage of money laundering?", opts: ["Placement","Layering","Integration","Refining"], a: 1, why: "Layering separates funds from their source through complex chains of transactions designed to defeat the audit trail. Placement puts cash into the system; integration returns the funds to the economy as apparently clean wealth." },
+  { q: "Several individuals each deposit cash amounts just under the reporting threshold into the same account at different branches. This technique is called:", opts: ["Wire stripping","Round-tripping","Smurfing (structuring)","Commingling"], a: 2, why: "Structuring splits cash into sub-threshold amounts to evade reporting; when multiple recruited individuals do the depositing, they are 'smurfs.'" },
+  { q: "A student is paid a commission to receive transfers into her personal account and forward them to accounts she does not know. She is acting as a:", opts: ["Money mule","Nominee director","Payable-through agent","Straw regulator"], a: 0, why: "Money mules lend their accounts (knowingly or unknowingly) to move criminal proceeds, adding a layer between the crime and the beneficiary. Mule networks are heavily used to launder fraud and cybercrime proceeds." },
+  { q: "A customer buys casino chips with large amounts of cash, gambles minimally, then redeems the chips for a casino cheque. Why is this attractive to a launderer?", opts: ["Casino cheques are not taxable","The cheque appears to be legitimate gambling winnings from a reputable source","Casinos never keep transaction records","Chips are legal tender in most jurisdictions"], a: 1, why: "Converting illicit cash into a casino cheque gives the funds an apparently legitimate origin ('winnings'), which is why gaming is a classic placement channel and a regulated DNFBP sector." },
+  { q: "Which set of red flags most strongly suggests sanctions evasion in trade transactions?", opts: ["Use of standard shipping routes and consistent documentation","Front companies in third countries, falsified shipping documents, and vessels disabling AIS location transponders","Payments settled promptly through a single major bank","Long-standing counterparties with transparent ownership"], a: 1, why: "Sanctions evaders typically interpose front companies, falsify documentation, and obscure vessel movements (going 'dark' by switching off AIS) to hide the true origin, destination, or parties." },
+  { q: "A company wins contracts abroad after paying large 'consultancy fees' to an intermediary with vague invoices and close ties to a government official. This pattern is a red flag for:", opts: ["Tax avoidance","Bribery and corruption","Insider trading","Cyber-enabled fraud"], a: 1, why: "Routing payments to officials through intermediaries with vague 'consulting' descriptions is a classic bribery scheme targeted by anti-bribery laws and AFC programs." },
+  { q: "The key difference between tax evasion and tax avoidance is that tax evasion:", opts: ["Uses legal structures to minimize tax","Is illegal concealment or misrepresentation to escape tax owed","Only occurs in offshore jurisdictions","Is a civil matter that can never be a predicate crime"], a: 1, why: "Evasion is criminal — hiding income or lying to tax authorities — and is a predicate offense for money laundering in many jurisdictions. Avoidance uses lawful means, though aggressive avoidance may still be challenged." },
+  { q: "Compared with money laundering, terrorism financing:", opts: ["Always involves large sums of criminal money","Can be funded from entirely legitimate sources, with the concern being the destination of funds","Never uses the regulated banking system","Is not covered by FATF standards"], a: 1, why: "ML conceals the illicit origin of funds; TF is defined by illicit purpose — funds may come from lawful donations or salaries and are often small, making detection harder." },
+  { q: "Which combination of channels is most associated with how terrorists move and store funds?", opts: ["Hawala networks, abuse of charities/NPOs, and small cross-border transfers","Only large corporate syndicated loans","Sovereign bond markets","Central bank repo facilities"], a: 0, why: "Informal value transfer systems, diverted charitable funds, cash couriers, and small transfers (increasingly including virtual assets) are the typical TF channels described in the study materials." },
+  { q: "A worker's wages are paid into an account controlled by her 'employer,' who also holds her passport. These are red flags of:", opts: ["Human smuggling only","Human trafficking","Tax evasion","Payroll fraud by the employee"], a: 1, why: "Control of identity documents and third-party control of wages indicate trafficking (ongoing exploitation). Smuggling, by contrast, is a consensual illegal border crossing that ends on arrival." },
+  { q: "In the black market peso exchange (BMPE), drug proceeds in one country are:", opts: ["Declared to customs and repatriated openly","Sold to a broker who uses them to pay for goods bought by importers, delivering pesos to the cartel at home","Deposited directly with the central bank","Burned to avoid detection"], a: 1, why: "BMPE is a classic trade-based scheme: a peso broker buys the drug dollars and uses them to pay import invoices, while the cartel receives local currency — moving value without cross-border transfers of cash." },
+  { q: "Proceeds from illegal logging and wildlife trafficking are:", opts: ["Outside the scope of AML programs","Predicate crime proceeds that are often laundered through trade and front companies","Only an environmental regulator's concern","Legal once the goods cross a border"], a: 1, why: "Environmental crime is a recognized predicate offense generating huge illicit flows, frequently laundered through trade-based techniques and complicit intermediaries." },
+  { q: "A finance clerk receives an urgent email, apparently from the CEO, instructing an immediate wire to a new supplier account. This is characteristic of:", opts: ["Business email compromise (BEC), a cyber-enabled fraud whose proceeds are laundered through mule accounts","Routine treasury management","A regulatory examination request","Trade-based money laundering"], a: 0, why: "BEC uses impersonation to redirect payments; the stolen funds are then dispersed rapidly through networks of mule accounts, linking cybercrime directly to money laundering." },
+  { q: "Which is a direct institutional consequence of AFC compliance failures?", opts: ["Guaranteed government bailout","Regulatory fines, business restrictions, loss of licenses, and reputational damage","Automatic immunity if a consultant designed the program","Exemption from future examinations"], a: 1, why: "Institutions face monetary penalties, restrictions or license revocation, monitorships, and lasting reputational harm — alongside the social damage financial crime causes." },
+  { q: "Regarding individual accountability, a compliance officer who willfully disregards AML obligations:", opts: ["Cannot be sanctioned personally under any regime","May face personal fines, industry prohibitions, and even imprisonment","Is only accountable if they personally profited","Transfers all liability to the board"], a: 1, why: "Regulators increasingly hold individuals accountable — personal penalties, prohibition orders, and criminal exposure are all possible for serious AFC failures." },
+  { q: "A bank derives most of its deposits from a handful of cash-intensive customers in one sector. Beyond financial crime risk, this illustrates:", opts: ["Concentration risk","Liquidity surplus","Model risk","Positive diversification"], a: 0, why: "Concentration risk is over-exposure to a single customer, sector, or geography; financial crime risk interacts with operational, legal, reputational, and concentration risks." },
+]},
+{ name: "ML Risks in Banking & Financial Services", dom: "A", qs: [
+  { q: "The difference between a shell company and a shelf company is that a shell company:", opts: ["Always trades on a stock exchange","Has no significant operations or assets, while a shelf company is a pre-registered entity left dormant and later sold with an aged history","Is always illegal","Must be registered offshore"], a: 1, why: "Shells exist on paper with no real activity; shelf companies are aged entities sold on to give instant corporate history. Both can be legitimate but are attractive tools for hiding ownership." },
+  { q: "Under FATF standards, a foreign PEP relationship requires all of the following EXCEPT:", opts: ["Senior management approval","Reasonable measures to establish source of wealth and source of funds","Enhanced ongoing monitoring","Automatic refusal of the relationship"], a: 3, why: "PEP status is a risk factor requiring enhanced due diligence, not a prohibition. The required measures include senior management approval, SoW/SoF checks, and enhanced monitoring — and PEP treatment extends to family members and close associates." },
+  { q: "A beneficial owner is best described as:", opts: ["The company's registered agent","Any employee with signing authority","The natural person who ultimately owns or controls the customer or on whose behalf transactions are conducted","The bank relationship manager"], a: 2, why: "Beneficial ownership always resolves to a natural person, identified through ownership (a common indicator being 25%+) or control by other means. Nominees and layered entities are used to obscure it." },
+  { q: "Concentration accounts are risky for AML purposes because:", opts: ["They pay high interest","Customer funds are commingled in an internal account, which can break the audit trail if customer-identifying information is not retained","They can only be opened offshore","Regulators cannot examine them"], a: 1, why: "These internal omnibus accounts process transactions from many customers; without strict controls (no direct customer access, identifying data preserved), individual transactions become untraceable." },
+  { q: "An importer pays a related overseas supplier three times the market price for goods. In trade-based money laundering terms this over-invoicing:", opts: ["Moves excess value to the overseas exporter","Moves value to the importer","Has no laundering effect","Is only a customs duty issue"], a: 0, why: "Inflated invoices let the importer send extra money abroad under cover of trade — value shifts to the exporter. Phantom shipments, short-shipping, and misdescription are related TBML techniques." },
+  { q: "A customer repeatedly overpays his credit card by large amounts and then requests refunds of the credit balances. This is a red flag for:", opts: ["Responsible budgeting","Laundering through credit products — using overpayment refunds to convert illicit funds into bank credits","Interest rate arbitrage","Ordinary merchant disputes"], a: 1, why: "Deliberate overpayment and refund requests (like early repayment of loans with illicit cash) turn criminal money into apparently clean payments from a financial institution." },
+  { q: "In private banking, a client insists on holding assets through a private investment company (PIC) registered in a secrecy jurisdiction. The main AML concern is:", opts: ["PICs are always tax-exempt","The structure can conceal the identity of the true beneficial owner","Private bankers are unregulated","PICs cannot hold bank accounts"], a: 1, why: "PICs and similar vehicles in secrecy havens are legitimate planning tools but can hide ownership — which is why private banking and wealth management require strong beneficial ownership and SoW controls." },
+  { q: "Why are trusts attractive to money launderers?", opts: ["They are always anonymous and unregulated","They separate legal ownership (trustee) from beneficial ownership (beneficiaries), which can obscure who really controls assets","They eliminate all taxes","They cannot be investigated by court order"], a: 1, why: "The trustee/beneficiary split, especially across jurisdictions with discretionary beneficiaries, can make it hard to identify the true owner — so CDD must look through to settlors, trustees, protectors, and beneficiaries." },
+  { q: "Special purpose vehicles (SPVs) and offshore financial centers raise AML risk primarily because they can:", opts: ["Add layers of entities across jurisdictions that obscure ownership and the purpose of transactions","Only be used by governments","Never hold real assets","Guarantee higher investment returns"], a: 0, why: "Legitimate for financing and securitization, SPVs stacked across offshore centers are also ideal layering vehicles — complexity without clear commercial rationale is the red flag." },
+  { q: "A respondent bank lets other foreign banks route payments through its correspondent account without telling the correspondent who they are. This practice is called:", opts: ["Nesting (downstream correspondent clearing)","Netting","Syndication","Pooling"], a: 0, why: "Nested relationships mean the correspondent is processing business for unknown third-party banks, with no ability to assess their controls — a major correspondent banking risk requiring due diligence on the respondent's practices." },
+  { q: "Under FATF standards and laws like the USA PATRIOT Act, financial institutions must not maintain correspondent relationships with:", opts: ["Any bank located outside their own country","Shell banks — banks with no physical presence and no affiliation with a regulated financial group","Banks smaller than themselves","State-owned banks"], a: 1, why: "Shell banks are prohibited counterparties, directly or indirectly — institutions must also satisfy themselves that respondents do not permit shell banks to use their accounts." },
+  { q: "A payable-through account is higher risk than a normal correspondent account because:", opts: ["It settles only in local currency","The respondent bank's customers can transact directly through the correspondent account, effectively becoming unvetted customers of the correspondent","It cannot be monitored electronically","It requires no documentation"], a: 1, why: "Payable-through arrangements give the respondent's customers direct access to the correspondent account, so the correspondent is exposed to customers it never onboarded or risk-rated." },
+  { q: "Two colluding accounts repeatedly buy and sell the same thinly traded penny stock between themselves to move value and create artificial activity. This is:", opts: ["Wash trading, a capital markets technique that can transfer value and disguise its source","Ordinary market making","Index arbitrage","A stock split"], a: 0, why: "Wash trades and low-priced securities manipulation are securities-sector laundering and fraud techniques: trades with no economic purpose transfer value between parties under the appearance of market activity." },
+  { q: "Deliberately removing or altering originator or beneficiary information from payment messages (for example to hide a sanctioned party) is known as:", opts: ["Wire stripping","Message batching","Netting","Straight-through processing"], a: 0, why: "Wire stripping defeats sanctions screening and transparency requirements for wire transfers and has driven some of the largest enforcement actions against global banks." },
+]},
+{ name: "NBFIs, Crypto, DNFBPs & High-Risk Sectors", dom: "A", qs: [
+  { q: "Money services businesses (MSBs) present elevated ML risk primarily because they:", opts: ["Are always unlicensed","Handle high volumes of cash and one-off transactions for walk-in customers, often through dispersed agent networks","Only serve corporate clients","Cannot send funds across borders"], a: 1, why: "Cash intensity, occasional (non-account) customers, and agent networks with variable controls make MSBs attractive for placement — and banks that serve MSBs must assess those risks." },
+  { q: "An online electronics store processes card payments that actually pay for illegal gambling on a hidden site. This scheme is called:", opts: ["Transaction laundering","Chargeback fraud","Drop shipping","Affiliate marketing"], a: 0, why: "Transaction laundering (like the LotusMall case in the study guide) uses a legitimate-looking merchant front to process payments for illegal activity through the payment system." },
+  { q: "Which life insurance product feature is MOST attractive to a money launderer?", opts: ["Low monthly premiums paid by salary deduction","Single-premium policies that can be surrendered early, with the refund paid by the insurer's cheque","Term cover with no cash value","Policies that cannot be assigned to third parties"], a: 1, why: "Paying a large single premium with illicit funds and surrendering early (accepting a penalty, or cancelling in the free-look period) converts dirty money into a clean payment from an insurance company." },
+  { q: "In securities and brokerage, which activity is a strong laundering red flag?", opts: ["Long-term index investing","Funding an account from unrelated third parties and journaling assets between apparently unconnected accounts","Dividend reinvestment plans","Using a licensed broker"], a: 1, why: "Third-party funding and transfers between unrelated accounts move value without clear economic purpose — the sector's liquidity and speed make it well suited to layering." },
+  { q: "Mixers and tumblers are used in cryptoasset laundering to:", opts: ["Speed up blockchain confirmation times","Pool and shuffle coins from many users to break the traceable link between source and destination addresses","Convert crypto to fiat automatically","Reduce transaction fees"], a: 1, why: "Mixing services exist to defeat blockchain analytics by severing the on-chain audit trail — their use is a significant red flag in virtual asset investigations." },
+  { q: "Which statement about stablecoins and central bank digital currencies (CBDCs) is accurate?", opts: ["Stablecoins' price stability makes them useful for storing and moving illicit value; CBDCs are central-bank issued and not inherently anonymous","Both are issued by central banks","CBDCs are always fully anonymous","Stablecoins cannot be transferred across borders"], a: 0, why: "Stablecoins combine crypto's speed with price stability, which launderers value; CBDCs are sovereign digital money whose design typically preserves traceability." },
+  { q: "Under FATF standards, virtual asset service providers (VASPs) should be:", opts: ["Exempt from AML obligations","Licensed or registered and subject to AML/CFT obligations, including the travel rule for transfer information","Regulated only if they hold fiat currency","Banned worldwide"], a: 1, why: "FATF extended AML/CFT obligations to VASPs, including customer due diligence and transmitting originator/beneficiary information with transfers (the travel rule)." },
+  { q: "DNFBPs — designated nonfinancial businesses and professions — include:", opts: ["Only banks and credit unions","Casinos, real estate agents, dealers in precious metals and stones, lawyers, accountants, and trust and company service providers","Airlines and shipping companies","Social media platforms"], a: 1, why: "These 'gatekeeper' sectors are covered by FATF standards because their services can be abused to place funds, buy assets, and create concealing structures." },
+  { q: "A lawyer lets a client pass funds through the firm's client account with no underlying legal work. Why is this a laundering red flag?", opts: ["Client accounts pay no interest","Funds moving through a professional's client account acquire an appearance of legitimacy while hiding their origin","Law firms cannot receive wire transfers","It violates attorney-client privilege"], a: 1, why: "Gatekeepers' client accounts can act as a laundering conduit — payments through a reputable firm look clean and obscure the money trail, which is why legal-sector AML rules target this." },
+  { q: "In real estate laundering, a criminal buys property through an anonymous company at an undervalued recorded price, paying the difference to the seller secretly, then resells at market value. The scheme achieves:", opts: ["Legitimate-looking capital gains that integrate illicit cash into the financial system","A reduction in property taxes only","Nothing, since real estate cannot launder money","A violation of zoning laws only"], a: 0, why: "Under/over-valuation, anonymous corporate buyers, cash side-payments, and quick flips are core real estate typologies — the resale proceeds arrive as apparently legitimate funds." },
+  { q: "Dealers in high-value assets such as art, jade, gold, and luxury goods are attractive to launderers because these assets:", opts: ["Always appreciate in value","Have subjective prices, are portable, and can be bought and resold to disguise and move value","Cannot be seized by authorities","Are exempt from customs declarations"], a: 1, why: "Subjective valuation and portability (as in the Goodwish Jade case example) let criminals park, move, and re-monetize illicit value with little transparency." },
+  { q: "Free-trade zones (FTZs) elevate ML/TF risk because they typically feature:", opts: ["Heavier customs inspection than normal ports","Reduced regulatory oversight and paperwork, enabling goods to be repackaged, relabeled, and traded with little scrutiny","A ban on cash transactions","Mandatory beneficial ownership registries"], a: 1, why: "Lighter oversight in FTZs facilitates trade-based laundering — origin and value of goods can be disguised through repeated intra-zone transfers." },
+  { q: "The primary terrorist financing risk associated with charities and NPOs is:", opts: ["They cannot legally receive donations","Diversion of funds raised for humanitarian purposes to terrorist organizations, especially in conflict zones","Their audited accounts are too transparent","They only operate domestically"], a: 1, why: "NPOs operating in or near conflict zones can be abused to raise, move, and divert funds; controls should be risk-based rather than de-risking the whole sector." },
+  { q: "Alternative remittance systems such as hawala are hard to monitor because they:", opts: ["Are operated exclusively by banks","Settle through trust and offsetting balances between brokers, often with minimal formal records","Require SWIFT membership","Are illegal in every jurisdiction"], a: 1, why: "Value moves via trusted broker networks without funds necessarily crossing borders, leaving little transaction trail — legal in some jurisdictions when registered, but attractive for abuse." },
+  { q: "When providing accounts to embassies and foreign missions, a key red flag is:", opts: ["Payroll payments to accredited staff","Use of official embassy accounts for personal enrichment or activity inconsistent with diplomatic functions","Payments for building maintenance","Transactions in the host country's currency"], a: 1, why: "Embassy banking is legitimate, but personal use of official accounts and activity inconsistent with the mission's purpose are the risks highlighted in the materials." },
+]},
+{ name: "Global AFC Standards & Guidance", dom: "B", qs: [
+  { q: "The Financial Action Task Force (FATF) is:", opts: ["A global FIU that receives suspicious transaction reports","An intergovernmental standard-setter whose 40 Recommendations define the global AML/CFT framework","A treaty court that prosecutes launderers","A trade association of banks"], a: 1, why: "FATF sets standards (the 40 Recommendations), evaluates jurisdictions, and identifies high-risk jurisdictions — it does not receive reports or prosecute." },
+  { q: "FATF-style regional bodies (FSRBs) exist to:", opts: ["Replace FATF in their regions","Promote and assess implementation of FATF standards among their regional member jurisdictions","Set different, competing standards","Supervise individual banks directly"], a: 1, why: "FSRBs (like APG, MONEYVAL, CFATF, GAFILAT) extend the FATF network, conducting mutual evaluations of members against the same global standards." },
+  { q: "In FATF mutual evaluations, a jurisdiction's effectiveness is measured using:", opts: ["The 11 Immediate Outcomes, each rated low, moderate, substantial, or high","A single pass/fail grade","Only the number of SARs filed","Stock market performance"], a: 0, why: "Evaluations assess technical compliance with the 40 Recommendations AND effectiveness through 11 Immediate Outcomes covering risk understanding, cooperation, supervision, prevention, transparency, intelligence, prosecution, confiscation, and sanctions." },
+  { q: "A FATF mutual evaluation has two basic components:", opts: ["Effectiveness (assessed during on-site visits) and technical compliance with laws and regulations","Profitability and liquidity","Market share and capital ratios","Fines issued and staff numbers"], a: 0, why: "The on-site focuses on whether measures actually deliver results (effectiveness); technical compliance reviews the legal framework. A full evaluation takes about 18 months." },
+  { q: "When FATF places a jurisdiction under 'increased monitoring' (the grey list), the practical effect is:", opts: ["No consequences at all","Heightened scrutiny: institutions apply risk-based enhanced measures to dealings with that jurisdiction, and it must remediate deficiencies to a timetable","An automatic global ban on transactions","Expulsion from the United Nations"], a: 1, why: "Grey-listing signals strategic deficiencies under remediation; the blacklist ('call for action') goes further, calling for enhanced due diligence and, in the worst cases, countermeasures." },
+  { q: "The UN Conventions most associated with the AML framework are:", opts: ["The Vienna Convention (drug proceeds), Palermo Convention (transnational organized crime), and the 1999 Convention against terrorist financing","The Geneva Conventions","The Kyoto Protocol and Paris Agreement","The Bretton Woods agreements"], a: 0, why: "Vienna (1988) first required criminalizing drug money laundering; Palermo (2000) extended this to organized crime; the 1999 International Convention for the Suppression of the Financing of Terrorism and UNSC resolutions underpin CFT." },
+  { q: "The Basel Committee on Banking Supervision contributes to AML primarily by:", opts: ["Issuing supervisory guidance on sound management of ML/TF risk and customer due diligence for banks","Filing SARs on behalf of banks","Setting global tax rates","Operating a sanctions list"], a: 0, why: "Basel's guidance (alongside its capital standards) sets supervisory expectations for banks' risk management, CDD, and group-wide AML controls." },
+  { q: "The Egmont Group is:", opts: ["A network of national financial intelligence units enabling secure cross-border information exchange","A private bank consortium","The EU's AML supervisor","A FATF regional body"], a: 0, why: "Egmont connects FIUs — the agencies that receive and analyze suspicious activity reports — so intelligence can be shared internationally." },
+  { q: "The Wolfsberg Group is best described as:", opts: ["A group of global banks that publishes AML guidance and standards, such as the Correspondent Banking Due Diligence Questionnaire","A UN sanctions committee","A law enforcement task force","A credit rating agency"], a: 0, why: "Wolfsberg is an association of major international banks producing widely used industry guidance on correspondent banking, PEPs, and financial crime controls." },
+  { q: "Transparency International's Corruption Perceptions Index and the Basel Institute's AML Index are useful to compliance teams because they:", opts: ["Replace the need for customer due diligence","Provide country-level risk indicators that feed jurisdiction risk ratings in the risk-based approach","Are legally binding sanctions lists","Rank banks by profitability"], a: 1, why: "These NGO indices (with FATF lists and national risk assessments) are standard inputs for assessing geographic risk in customer and enterprise risk models." },
+  { q: "Typology reports published by FATF, FIUs, and regulators help institutions to:", opts: ["Identify emerging laundering methods and translate them into red flags, scenarios, and training","Avoid filing SARs","Reduce capital requirements","Set exchange rates"], a: 0, why: "Typologies describe real laundering and TF methods; effective programs use them to update risk assessments, monitoring scenarios, and staff awareness." },
+  { q: "National and sectoral risk assessments (NRAs/SRAs) matter to an individual firm because they:", opts: ["Are confidential and unavailable to firms","Identify the highest-risk products, sectors, and channels in a jurisdiction, which firms must reflect in their own risk assessments","Only apply to government agencies","Eliminate the need for enterprise-wide risk assessment"], a: 1, why: "Firms are expected to incorporate national and sectoral findings into their own risk-based approach — the NRA shapes, but does not replace, the firm's own assessment." },
+]},
+{ name: "AFC Regulations, Regimes & Cooperation", dom: "B", qs: [
+  { q: "The foundation of the US AML regime, requiring recordkeeping, currency transaction reporting, and AML programs, is the:", opts: ["Bank Secrecy Act (BSA)","Sarbanes-Oxley Act","Dodd-Frank Act","Glass-Steagall Act"], a: 0, why: "The BSA (1970), heavily expanded by the USA PATRIOT Act and the AML Act of 2020, is the core US AML statute, administered by FinCEN." },
+  { q: "The USA PATRIOT Act's special measures include all of the following EXCEPT:", opts: ["Prohibition on correspondent accounts for foreign shell banks","Enhanced due diligence for foreign correspondent and private banking accounts","Section 311 special measures against primary money laundering concerns","A requirement that all US accounts be denominated in dollars"], a: 3, why: "The PATRIOT Act added shell-bank prohibitions, correspondent/private banking EDD, and Section 311 special measures — it says nothing about account currency." },
+  { q: "The Anti-Money Laundering Act of 2020 (AMLA 2020) notably:", opts: ["Repealed the Bank Secrecy Act","Created a beneficial ownership registry regime, expanded whistleblower rewards, and strengthened FinCEN's powers","Abolished OFAC","Removed SAR requirements for banks"], a: 1, why: "AMLA 2020 was the biggest US reform in decades: the Corporate Transparency Act's beneficial ownership reporting, whistleblower incentives, new priorities, and expanded subpoena powers over foreign correspondent accounts." },
+  { q: "The Office of Foreign Assets Control (OFAC):", opts: ["Administers and enforces US sanctions programs, including the SDN list, with violations subject to strict liability","Is the US financial intelligence unit","Supervises credit unions","Publishes accounting standards"], a: 0, why: "OFAC administers US sanctions; FinCEN is the FIU. US persons must block or reject dealings with sanctioned parties, and civil violations can apply regardless of intent." },
+  { q: "The EU's 2024 AML package (the 'Single Rulebook') consists of:", opts: ["Only a directive on cash payments","6AMLD (a directive), AMLR (a directly applicable regulation), AMLA-R (creating the EU AML Authority), and the recast Funds Transfer Regulation","A voluntary industry code","A bilateral treaty with the US"], a: 1, why: "For the first time the EU combined a directive (2024/1640) with regulations: AMLR (2024/1624) harmonizing CDD rules, AMLA-R (2024/1620) creating the AML Authority, and the FTR (2023/1113) covering funds and crypto transfers." },
+  { q: "Under the EU's AMLR, which of the following is TRUE?", opts: ["Cash transactions are unlimited","A €10,000 limit applies to large cash payments, and obliged entities now include sectors such as professional football clubs and investment migration operators","Beneficial ownership rules were abolished","Only banks are obliged entities"], a: 1, why: "AMLR sets a €10,000 cash cap, strengthens PEP and beneficial ownership rules, and expands the obliged-entity perimeter — part of harmonizing AML rules directly across member states." },
+  { q: "The EU Anti-Money Laundering Authority (AMLA):", opts: ["Directly supervises selected high-risk financial institutions (up to 40), coordinates national supervisors, and can impose penalties","Replaces all national FIUs","Is a private industry body","Only publishes statistics"], a: 0, why: "AMLA is the cornerstone of the EU framework: direct supervision of the highest-risk cross-border institutions via joint supervisory teams, plus harmonization and oversight of national authorities." },
+  { q: "The EU's recast Funds Transfer Regulation (FTR), applying FATF standards to cryptoassets:", opts: ["Permits anonymous crypto accounts","Requires originator and beneficiary information to travel with cryptoasset transfers and prohibits anonymous cryptoasset accounts","Bans all cryptoasset transfers in the EU","Applies only to banks"], a: 1, why: "The FTR extends the travel rule to cryptoasset transfers and, together with MiCA, brings crypto service providers inside the EU's regulated perimeter." },
+  { q: "The tension between the EU GDPR and AML transparency is best described as:", opts: ["There is no tension","Institutions must balance data minimization and privacy rights against obligations to collect, retain, and share customer data for financial crime prevention","GDPR abolished AML record keeping","AML rules never involve personal data"], a: 1, why: "AML compliance is a recognized legal basis for processing, but programs must respect proportionality, retention limits, and data subject rights — a balance the study guide emphasizes, along with rules like DORA on operational resilience." },
+  { q: "FinCEN's section 314(b) mechanism allows:", opts: ["Voluntary information sharing between financial institutions (with safe harbor) to identify possible ML or TF","Mandatory public disclosure of SARs","Law enforcement to freeze accounts without process","Banks to share customer data for marketing"], a: 0, why: "314(b) enables institution-to-institution sharing under safe harbor; 314(a) is the government-to-industry query channel. Similar gateways exist elsewhere — e.g., COSMIC in Singapore and EU provisions." },
+  { q: "Public-private partnerships (PPPs) such as the UK's JMLIT or AUSTRAC's Fintel Alliance exist to:", opts: ["Outsource regulation to banks","Exchange and jointly analyze intelligence between law enforcement and financial institutions to disrupt financial crime","Set interest rates","Replace suspicious activity reporting"], a: 1, why: "PPPs pool intelligence across the public and private sectors, producing alerts and supporting investigations — a force multiplier the blueprint highlights, with strengths and data-sharing limits." },
+  { q: "Mutual legal assistance treaties (MLATs) are used when:", opts: ["Authorities in one country need formal cooperation from another country to obtain evidence for investigations and prosecutions","Two banks merge","A customer moves house","An FIU hires staff"], a: 0, why: "MLATs are the formal state-to-state channel for cross-border evidence gathering, complementing FIU-to-FIU (Egmont) and regulator-to-regulator cooperation." },
+]},
+{ name: "AFC Program, Governance & Risk Assessment", dom: "C", qs: [
+  { q: "The core pillars of an AFC compliance program are internal policies/procedures/controls, a designated compliance officer, ongoing training, independent testing, and:", opts: ["A marketing strategy","Risk-based customer due diligence","Quarterly profit targets","Outsourced decision making"], a: 1, why: "CDD is commonly described as the fifth pillar. Together the pillars form the minimum architecture of an effective program." },
+  { q: "In the three lines of defense model, the first line is:", opts: ["Internal audit","The business and front office, who own and manage risk in day-to-day operations","The board of directors","External regulators"], a: 1, why: "The business owns the risk (first line); compliance and risk functions set frameworks and monitor (second line); internal audit provides independent assurance (third line)." },
+  { q: "The Money Laundering Reporting Officer (MLRO) / BSA Officer is responsible for:", opts: ["Approving all customer loans","Oversight of the AML program, receiving internal suspicious activity escalations, and deciding on reports to the FIU","Setting the bank's deposit rates","Conducting the external audit"], a: 1, why: "The MLRO is the senior accountable owner of AML compliance — with sufficient authority, independence, and resources — and can face personal regulatory action for failings." },
+  { q: "The difference between quality control (QC) and quality assurance (QA) is that QC:", opts: ["Is performed by the regulator","Checks work in real time within the process (e.g., reviewing files before completion), while QA independently tests completed work over time","Only applies to manufacturing","Replaces internal audit"], a: 1, why: "QC is embedded, transaction-level checking; QA looks back across completed work to test whether processes consistently meet standards — both feed compliance monitoring." },
+  { q: "Internal audit's role in AFC (the third line) requires that it:", opts: ["Reports to the head of compliance","Independently tests the design and effectiveness of the AML program and reports to the board or audit committee","Approves new customers","Writes the AML policy it audits"], a: 1, why: "Independence is the point: audit must not own the controls it tests, and its findings go to the board/audit committee with tracked remediation." },
+  { q: "'Tone at the top' and a culture of compliance mean that:", opts: ["Compliance is solely the compliance department's job","Senior leadership visibly supports compliance, resources it properly, and never pressures staff to override controls for revenue","Sales targets always outrank controls","Staff should avoid escalating concerns"], a: 1, why: "Regulatory actions repeatedly cite culture: boards and executives must demonstrate that AFC obligations outrank short-term business interests." },
+  { q: "The difference between policies, standards, and procedures is:", opts: ["They are interchangeable terms","Policies state high-level principles and requirements; standards set measurable minimums; procedures give step-by-step operational instructions","Procedures are set by the board and policies by clerks","Only policies are ever written down"], a: 1, why: "The hierarchy matters for governance: board-approved policy, supporting standards, and detailed procedures that staff actually follow — kept current through review cycles and horizon scanning." },
+  { q: "Governance committees (e.g., a financial crime risk committee) support the AFC program by:", opts: ["Replacing the board entirely","Providing structured decision-making and oversight under terms of reference, reviewing MI such as KPIs and KRIs, and escalating significant risks","Approving individual wire transfers","Meeting only after a regulatory fine"], a: 1, why: "Committees with clear terms of reference, membership, and reporting lines are how boards discharge oversight — fed by meaningful management information." },
+  { q: "A risk appetite statement (RAS) is:", opts: ["A list of prohibited countries only","A board-approved articulation of the types and levels of risk the organization is willing to accept in pursuit of its objectives, which drives limits and controls","An annual profit forecast","A regulator-issued document"], a: 1, why: "The RAS translates strategy into risk boundaries (e.g., no shell banks, limited exposure to high-risk jurisdictions) and must be communicated and implemented through controls." },
+  { q: "In an enterprise-wide risk assessment (EWRA), residual risk is:", opts: ["The risk before any controls are considered","The risk remaining after the effectiveness of controls is applied against inherent risk","Always zero in a compliant firm","The same as reputational risk"], a: 1, why: "EWRA logic: identify inherent risk (customers, products, channels, geographies), assess control effectiveness, and derive residual risk — with action plans where residual risk exceeds appetite." },
+  { q: "How often should the enterprise-wide risk assessment be refreshed?", opts: ["Never, once approved","Periodically (commonly annually) and upon trigger events such as new products, acquisitions, or major regulatory and typology changes","Only when the regulator visits","Every ten years"], a: 1, why: "Risk assessment is continuous: periodic refresh plus event-driven updates keep the program aligned to the actual risk profile — a failure highlighted in the study guide's wealth-management case." },
+  { q: "The customer risk assessment differs from the EWRA in that it:", opts: ["Rates the risk of each individual customer relationship to drive due diligence levels and monitoring intensity, while the EWRA assesses the organization's overall risk","Is performed by the regulator","Only applies to PEPs","Replaces transaction monitoring"], a: 0, why: "Customer risk rating (factors: customer type, ownership, geography, products, channel, expected activity) calibrates CDD/EDD per relationship; the EWRA is the firm-level view." },
+  { q: "Under the risk-based approach, simplified due diligence is acceptable when:", opts: ["The customer is in a hurry","Risk is assessed as low and the jurisdiction's rules permit it — with the ability to step up if the profile changes","The customer refuses to provide documents","Sales targets require faster onboarding"], a: 1, why: "The RBA scales controls in both directions: lighter where risk is demonstrably low, enhanced where risk is high — never zero diligence, and always revisited as circumstances change." },
+  { q: "Which is a typical set of inputs to determine inherent ML/TF risk in the EWRA?", opts: ["Customer types, products and services, delivery channels, transaction volumes, and geographic exposure","Office decoration budgets","Staff birthdays","The CEO's shareholding"], a: 0, why: "Inherent risk is sized from the business's actual risk drivers before controls; data quality on these dimensions is essential for a credible assessment." },
+  { q: "Exit (offboarding) controls require that customer terminations for financial crime reasons:", opts: ["Happen instantly with no record","Follow a governed decision process, with documentation, appropriate committee consideration, and liaison with law enforcement or the FIU where accounts should stay open","Are always reversed if the customer complains","Are delegated to the newest analyst"], a: 1, why: "Offboarding is a controlled process: documented rationale, governance sign-off, and coordination with authorities (who may ask that an account remain open for monitoring)." },
+  { q: "'De-risking' is a concern for regulators because it:", opts: ["Means wholesale exit of entire customer categories (e.g., MSBs, charities, correspondent clients) rather than managing risk case by case, pushing activity into less regulated channels and harming financial inclusion","Reduces bank profits","Is required by FATF","Only affects large corporations"], a: 0, why: "FATF and supervisors expect risk to be managed, not avoided by blanket exclusion — de-risking undermines transparency and financial inclusion." },
+]},
+{ name: "Controls: KYC, Screening, Monitoring & Investigations", dom: "C", qs: [
+  { q: "In the KYC process, identification and verification differ in that verification:", opts: ["Is optional for natural persons","Confirms the identity information provided, using reliable independent documents or data","Happens only after account closure","Means asking the customer to confirm verbally"], a: 1, why: "Identification collects who the customer claims to be; verification proves it against independent sources (documents, registries, electronic data) before or during onboarding." },
+  { q: "KYC for a legal person must include, beyond company documents:", opts: ["The CEO's personal shopping habits","Identifying and taking reasonable measures to verify the beneficial owners, and understanding the ownership and control structure","A guarantee from another bank","The company's advertising budget"], a: 1, why: "You must look through the entity: ownership chain, control by other means, and the purpose and intended nature of the relationship — nominee arrangements are a red flag." },
+  { q: "Which situation most clearly triggers enhanced due diligence?", opts: ["A salaried local customer opening a basic savings account","A customer with a complex cross-border ownership structure operating in a high-risk jurisdiction and dealing in dual-use goods","A customer updating their phone number","A long-standing customer's routine payroll"], a: 1, why: "High-risk factors — complex structures, high-risk geographies, conflict zones, dual-use goods, PEPs — require deeper scrutiny of ownership, source of funds, and purpose (a blueprint focus)." },
+  { q: "Ongoing due diligence means:", opts: ["Repeating full onboarding weekly for all customers","Keeping customer information current (periodic and trigger-based reviews) and scrutinizing transactions for consistency with the expected profile","Only reacting to law enforcement requests","Monitoring only dormant accounts"], a: 1, why: "Reviews are risk-based (high-risk customers more frequently) and event-driven; transactions are compared against the expected activity established at onboarding." },
+  { q: "The difference between payment screening and batch (customer) screening is:", opts: ["They are identical","Payment screening checks transactions in real time before execution (interdiction); batch screening periodically rescreens the customer base against updated lists","Batch screening happens before each wire","Payment screening only covers domestic payments"], a: 1, why: "Real-time payment screening stops sanctioned payments before they leave; batch screening catches customers who become listed after onboarding or when lists change." },
+  { q: "PEP screening and adverse media checks are performed:", opts: ["Only once at onboarding","At onboarding and on an ongoing basis, since customers can become PEPs or attract negative news at any time","Only for customers who volunteer the information","Only when a SAR is filed"], a: 1, why: "Status changes over time — ongoing screening against PEP databases and negative news sources is part of ongoing due diligence." },
+  { q: "'Know your employee' (KYE) and vendor due diligence exist because:", opts: ["Staff never commit financial crime","Insiders and third parties can facilitate financial crime, so screening, monitoring, and due diligence must extend to employees and vendors","Regulators require staff to be shareholders","Vendors are outside any risk framework"], a: 1, why: "Insider threat and third-party risk are explicit blueprint items: background checks, conduct monitoring, and vendor due diligence protect the program from being bypassed from within." },
+  { q: "Transaction monitoring differs from payment screening in that transaction monitoring:", opts: ["Blocks payments in real time against sanctions lists","Detects unusual patterns of behavior (typically post-event) against scenarios and customer profiles, generating alerts for investigation","Is only manual","Applies only to cash"], a: 1, why: "Screening is list-based interdiction; monitoring is pattern-based detection — rapid movement of funds, activity inconsistent with profile, structuring patterns, dormant accounts springing to life." },
+  { q: "Which alert scenario set is typical for a rules-based transaction monitoring system?", opts: ["Alphabetical customer name order","Transactions just below reporting thresholds, rapid in-and-out movement, unexpected high-risk geography activity, and reactivated dormant accounts","Customers with birthdays this month","Accounts with round-number balances only"], a: 1, why: "Scenarios encode known typologies. Alert review procedures then triage, investigate, document, and escalate or close each alert with rationale." },
+  { q: "Besides monitoring alerts, investigations can originate from:", opts: ["Only anonymous tips","Staff internal referrals, law enforcement requests, negative news, information from other institutions, and regulator inquiries","Nothing else — alerts are the only source","Marketing campaign results"], a: 1, why: "The study guide stresses multiple investigation triggers; front-office staff referrals and external requests are key sources requiring the same disciplined process." },
+  { q: "During an investigation, 'how much research is reasonably enough' is guided by:", opts: ["Unlimited research on every alert regardless of risk","Gathering sufficient information from internal and external sources to decide whether activity is suspicious — proportionate to risk, with the reasoning documented","One database check only","Whatever fits in fifteen minutes"], a: 1, why: "Investigations must be thorough enough to support a defensible decision (file or not file), proportionate, timely, and fully documented." },
+  { q: "While investigating a customer, an analyst needs more information about a transaction. The correct approach is to:", opts: ["Tell the customer they are under investigation for money laundering","Use established communication channels such as a routine request for information (RFI), without revealing suspicion or any (potential) report","Post the question on social media","Ask the customer's neighbor"], a: 1, why: "Communicating with customers is normal — revealing suspicion or the existence of a SAR is tipping off, which is prohibited and criminal in many jurisdictions." },
+  { q: "If suspicion involves someone inside the organization, the investigation should:", opts: ["Be led by the suspect's line manager with the suspect informed immediately","Be handled with heightened confidentiality, restricted access, and appropriate escalation (e.g., to compliance, HR, and senior management outside the suspect's chain)","Be dropped to avoid awkwardness","Be announced at the staff meeting"], a: 1, why: "Insider investigations need need-to-know handling to protect evidence, the institution, and the individual's rights — escalation routes must bypass the subject." },
+  { q: "The decision to file a SAR should be based on:", opts: ["Whether the customer is profitable","Documented analysis showing reasonable grounds for suspicion after investigation — with the decision (either way) recorded and defensible","The analyst's mood","Whether the amount exceeds $1 million"], a: 1, why: "Both filing and non-filing decisions must be documented with rationale. There is no minimum amount for suspicion-based reporting." },
+  { q: "A well-structured SAR narrative should:", opts: ["Contain only account numbers","Tell the who, what, when, where, why, and how of the suspicious activity clearly and factually, so an investigator can understand and act on it","Include the filer's personal opinions about the customer's guilt","Be as vague as possible to protect the bank"], a: 1, why: "Law enforcement reads SARs for actionable facts: parties, flows, dates, amounts, and the reasons for suspicion — clear, complete, and objective." },
+  { q: "After filing a SAR, the institution should:", opts: ["Always close the account the same day","Decide on the relationship via its governance process — and may keep the account open, particularly if law enforcement or the FIU requests it for ongoing monitoring","Tell the customer a report was filed","Refund all fees to the customer"], a: 1, why: "Filing does not force closure; authorities sometimes ask that accounts stay open. Continued activity requires heightened monitoring and possibly further SARs." },
+  { q: "'Defensive' SAR filing — reporting everything to avoid criticism — is a problem because it:", opts: ["Is required by FATF","Buries FIUs in low-value reports, diluting the intelligence value of genuine suspicion","Guarantees no future fines","Reduces the compliance workload"], a: 1, why: "Reporting should reflect genuine, documented suspicion. Defensive filing degrades FIU effectiveness and signals weak investigative standards." },
+  { q: "When law enforcement serves a subpoena or formal request for customer records, the institution should:", opts: ["Ignore it unless the customer consents","Validate it, respond completely and on time through proper channels, keep it confidential from the customer, and consider whether the underlying activity itself warrants review","Forward it to the customer for comment","Post it publicly for transparency"], a: 1, why: "Requests must be handled confidentially and promptly; they are also an investigation trigger — the institution should assess the named parties' activity." },
+]},
+{ name: "Tools & Technology to Fight Financial Crime", dom: "D", qs: [
+  { q: "Electronic KYC (eKYC) and digital onboarding typically combine:", opts: ["Paper forms sent by post","Digital identity document capture, database checks, biometrics, and liveness detection to verify customers remotely","A single password check","Verification only after the first year"], a: 1, why: "eKYC automates identification and verification with document authentication, external data, facial biometrics, and liveness checks — improving both control and customer experience." },
+  { q: "A liveness check defends against:", opts: ["Weak passwords","Presentation and deepfake attacks — confirming a real, present person rather than a photo, mask, or synthetic video","Slow internet connections","Expired ID documents only"], a: 1, why: "Liveness detection ensures the biometric sample comes from a live person at that moment, countering spoofing of facial recognition during remote onboarding." },
+  { q: "Perpetual KYC (pKYC) differs from periodic refresh in that it:", opts: ["Reviews every customer on a fixed five-year cycle","Uses data-driven triggers to update customer risk profiles in near real time as changes occur, reducing reliance on calendar-based reviews","Eliminates the need for any customer data","Applies only to PEPs"], a: 1, why: "pKYC monitors events (ownership changes, adverse media, unusual activity) and refreshes the profile when they occur — often prioritized with AI/ML — rather than waiting for the next scheduled review." },
+  { q: "External data sources commonly integrated into KYC and screening include:", opts: ["Horoscope services","Credit reference agencies, beneficial ownership registers, criminal records, government identity checks, and adverse media","Streaming platforms","Competitors' customer lists"], a: 1, why: "Independent external data corroborates customer information and enriches risk assessment — a specific blueprint item for onboarding controls." },
+  { q: "Fuzzy logic in sanctions screening exists to:", opts: ["Make matches stricter than exact spelling","Catch near matches — transliterations, misspellings, name variations — that exact matching would miss, at the cost of more false positives","Encrypt customer names","Speed up settlement"], a: 1, why: "Names appear in many spellings and scripts; fuzzy matching balances catching true hits against alert volume — the threshold is a tuning decision that must be governed." },
+  { q: "Screening list management requires that:", opts: ["Lists are updated once a year at most","Sanctions and watch lists (UN, OFAC, EU, national, internal) are updated promptly, versioned, and fed to all screening systems consistently","Only the largest list is used","Delisted names stay blocked forever"], a: 1, why: "Stale or inconsistent lists are a classic failure: updates must flow quickly into both real-time payment screening and periodic batch rescreening." },
+  { q: "Whitelisting (suppressing known false-positive matches) is acceptable only when:", opts: ["An analyst is too busy to review alerts","It is governed — documented rationale, approval, periodic revalidation — so genuine matches are not permanently suppressed","The customer requests it","It is applied to entire countries"], a: 1, why: "Whitelists reduce noise but create risk if unmanaged; entries need justification, sign-off, and regular review, especially when lists or customer data change." },
+  { q: "Above-the-line (ATL) and below-the-line (BTL) testing are used in transaction monitoring to:", opts: ["Test employee typing speed","Evaluate threshold settings: ATL reviews alerts the system generated; BTL samples activity just under thresholds to check whether true suspicious activity is being missed","Rank customers by profitability","Measure network bandwidth"], a: 1, why: "ATL/BTL testing validates and tunes rule thresholds — identifying false positives and false negatives so scenarios stay effective (a named blueprint topic)." },
+  { q: "Customer segmentation in transaction monitoring means:", opts: ["Sorting customers alphabetically","Grouping customers with similar expected behavior (e.g., retail vs. corporate vs. MSB) so scenario thresholds fit each group, reducing false positives and missed activity","Excluding high-risk customers from monitoring","Segmenting only by account balance"], a: 1, why: "One-size thresholds fit no one: segmentation aligns rules to peer behavior, a core part of scenario development and coverage assessment." },
+  { q: "When transitioning from rules-based monitoring to AI/machine learning tools, institutions must:", opts: ["Delete all historical data first","Apply model risk management: validation, explainability for regulators and investigators, ongoing performance testing, and governance of changes","Let the model run unsupervised indefinitely","Stop filing SARs during the transition"], a: 1, why: "AI can cut false positives and find unknown patterns, but regulators expect explainable, validated, monitored models — often run in parallel with rules before cutover, with ongoing tuning." },
+  { q: "Network (link) analysis tools help investigators by:", opts: ["Drawing organization charts for HR","Mapping connections between accounts, customers, devices, and counterparties to reveal mule rings and hidden relationships","Testing firewall security","Optimizing branch locations"], a: 1, why: "Link analysis exposes networks that individual alert review misses — central to identifying organized laundering and fraud rings." },
+  { q: "Blockchain analytics (tracing) tools support crypto investigations by:", opts: ["Reversing blockchain transactions","Clustering wallet addresses, tracing fund flows on-chain, and flagging exposure to mixers, darknet markets, and sanctioned addresses","Mining new coins for evidence","Hiding transactions from regulators"], a: 1, why: "Public ledgers enable tracing: analytics attribute addresses to entities and score risk exposure, feeding both screening of digital assets and investigations." },
+  { q: "Robotic process automation (RPA) in AFC operations is best used to:", opts: ["Make final SAR filing decisions autonomously","Automate repetitive, rules-driven tasks — data gathering, form population, case file assembly — freeing investigators for judgment work","Replace the MLRO","Negotiate with regulators"], a: 1, why: "RPA handles high-volume mechanical steps; human judgment (and accountability) stays with investigators and the reporting officer." },
+  { q: "Open-source intelligence (OSINT) in investigations refers to:", opts: ["Hacking into private databases","Using publicly available information — media, registries, court records, web presence — to corroborate customer information and assess suspicion","Only using the institution's internal data","Buying stolen data"], a: 1, why: "OSINT is a lawful, essential investigation layer; findings must be evaluated for reliability and documented in the case file." },
+  { q: "Privacy-enhancing technologies (PETs) matter to AFC because they:", opts: ["Prevent all data analysis","Enable analysis and collaboration on financial crime data (e.g., encrypted or federated techniques) while complying with privacy rules like GDPR","Are prohibited by FATF","Only apply to marketing data"], a: 1, why: "PETs help reconcile information sharing and analytics with data protection — supporting initiatives like cross-institution pattern detection without exposing raw personal data." },
+  { q: "Data lineage means:", opts: ["The age of the oldest record","Tracking where data originates and how it flows and transforms across systems, so outputs (alerts, reports) can be trusted and audited","Sorting data by size","A customer's family tree"], a: 1, why: "Monitoring and screening are only as good as their inputs: lineage plus quality controls (completeness, accuracy, timeliness) underpin reliable AFC technology." },
+  { q: "Entity resolution and clustering are used in AFC data management to:", opts: ["Assign customers to marketing segments","Recognize that multiple records refer to the same real-world person or entity, consolidating fragmented profiles for accurate risk views","Encrypt databases","Speed up branch queues"], a: 1, why: "Matching and clustering records (by name, identifiers, addresses, devices) prevents risk being hidden across duplicate profiles — a data foundation for monitoring, screening, and investigations." },
+  { q: "When choosing an AFC tool, an institution should FIRST:", opts: ["Buy whatever the largest competitor uses","Define its risk-based requirements — risks, volumes, data readiness, integration and regulatory needs — then evaluate tools against them (including customer friction impact)","Choose the cheapest option","Choose the newest AI product regardless of fit"], a: 1, why: "The risk-based approach applies to technology selection too: requirements first, then fit, integration, data quality, governance, and proportionate friction in the customer journey." },
+]},
+{ name: "UK AML Regulatory Framework (Elective)", dom: "E", qs: [
+  { q: "The principal money laundering legislation in the UK is:", opts: ["The Fraud Act 2006","The Proceeds of Crime Act 2002 (POCA)","The Companies Act 2006","The Banking Act 2009"], a: 1, why: "POCA contains the UK's core ML offenses and confiscation/civil recovery regime, modeled on the UN Palermo Convention, and is supported by the Money Laundering Regulations 2017." },
+  { q: "POCA sections 327, 328, and 329 cover concealing/converting criminal property, facilitating arrangements, and acquisition/use/possession. The maximum penalty is:", opts: ["A fine only","Up to 5 years' imprisonment","Up to 14 years' imprisonment, a fine, or both","Community service"], a: 2, why: "The three principal ML offenses carry up to 14 years. The regulated-sector offenses — s330 failure to disclose, s333 tipping off, s342 prejudicing an investigation — carry up to 5 years." },
+  { q: "Under the UK 'consent regime' (DAML), after a disclosure to the NCA the firm must wait:", opts: ["24 hours, then proceed automatically","7 working days for an initial decision; if refused, a 31-calendar-day moratorium applies, extendable by court order up to 186 days","One year in all cases","There is no waiting period"], a: 1, why: "The Defence Against Money Laundering process: 7 working days for NCA consent or refusal, then a 31-day moratorium that a Crown Court can extend up to 186 days total." },
+  { q: "The Serious Organised Crime and Police Act 2005 amended POCA by, among other things:", opts: ["Abolishing SARs","Introducing a dual criminality basis for overseas conduct and a threshold amount (now £1,000) letting deposit-takers run accounts below it, and creating SOCA (now the NCA)","Removing the tipping-off offense","Privatizing the police"], a: 1, why: "SOCPA refined POCA's overseas conduct rules, added the operational threshold amount, and created the agency that evolved into the National Crime Agency." },
+  { q: "The Money Laundering Regulations 2017 (MLRs) apply to 'relevant persons' including:", opts: ["Only high-street banks","Credit/financial institutions, MSBs, high value dealers, TCSPs, accountants, lawyers, casinos, estate and letting agents, art market participants, and cryptoasset exchange and wallet providers","Only companies listed on the LSE","Supermarkets and restaurants"], a: 1, why: "The MLRs cast a wide net across financial and gatekeeper sectors; breaching MLR duties can carry an unlimited fine and up to two years' imprisonment." },
+  { q: "Post-2017 amendments to the MLRs introduced requirements covering:", opts: ["Cheque clearing times","Discrepancy reporting to Companies House, proliferation financing risk assessment, treatment of domestic and overseas PEPs, and high-risk third countries","Branch opening hours","Staff dress codes"], a: 1, why: "These four development areas are highlighted in the elective as key MLR updates since 2017." },
+  { q: "The Economic Crime and Corporate Transparency Act 2023 (ECCTA):", opts: ["Left Companies House unchanged","Reforms Companies House with identity verification and investigation powers, enables seizure of criminal cryptoassets, expands information sharing, underpins the UK crypto Travel Rule, and introduces the failure-to-prevent-fraud offence (from September 2025)","Only concerns environmental crime","Repealed POCA"], a: 1, why: "ECCTA is the UK's flagship post-Brexit economic crime statute — corporate transparency, cryptoasset recovery, private-sector information sharing, and the new corporate fraud offence." },
+  { q: "In Shah v HSBC (2012), the court held that:", opts: ["Banks must always execute customer instructions immediately","A bank was entitled to refuse to execute payment instructions while it suspected money laundering (with some limits to that protection)","SARs are unlawful","Customers may sue for tipping off"], a: 1, why: "This common-law precedent protects firms that pause transactions pending the consent process, provided suspicion is genuine." },
+  { q: "The Financial Conduct Authority (FCA), established in 2013:", opts: ["Is the UK's financial intelligence unit","Regulates conduct of ~42,000 firms and supervises around 22,000 firms under the MLRs; SYSC 3.2.6 requires effective financial crime systems and controls","Only supervises insurers","Reports to the NCA"], a: 1, why: "The FCA ('the Regulator') supervises AML in the financial sector, issues Dear CEO letters on persistent failings, and publishes the Financial Crime Guide (guidance plus thematic review findings)." },
+  { q: "The FCA's action against Sonali Bank's MLRO (fined £17,900 and prohibited) demonstrates that:", opts: ["Only institutions face enforcement","MLROs are personally accountable — ignoring audit warnings, misreporting control health to the board, and failing to secure resources can end a career","Fines only apply to banks' CEOs","Regulators never target individuals"], a: 1, why: "The MLRO ignored internal audit warnings and reassured the board controls worked when they did not — personal accountability for senior compliance roles is a core UK theme." },
+  { q: "The UK's statutory AML supervisors are the FCA, HMRC, and the Gambling Commission, while OPBAS:", opts: ["Supervises banks directly","Oversees the professional body supervisors (such as the Solicitors Regulation Authority and accountancy bodies) to raise supervision standards","Issues banknotes","Runs the SARs database"], a: 1, why: "OPBAS (created 2018, housed in the FCA) supervises the supervisors of lawyers and accountants; the NECC (also 2018) coordinates the UK's overall economic crime response." },
+  { q: "The UK financial intelligence unit — receiving more than 800,000 SARs a year — is:", opts: ["The Bank of England","The National Crime Agency (NCA)","HM Treasury","The Serious Fraud Office"], a: 1, why: "All regulated-sector SARs go to the NCA, which analyzes and disseminates the intelligence and leads on serious and organized crime enforcement." },
+  { q: "OFSI and OTSI differ in that OFSI (est. 2016) enforces financial sanctions while OTSI (est. 2024):", opts: ["Handles VAT collection","Enforces trade sanctions, supporting business compliance and referring criminal-level breaches to the NCA","Regulates insurance conduct","Supervises credit unions"], a: 1, why: "OFSI (HM Treasury) covers financial sanctions licensing and enforcement; OTSI (Department for Business and Trade) covers trade sanctions with civil enforcement powers." },
+  { q: "JMLSG Guidance is significant because it:", opts: ["Is legally binding primary legislation","Translates UK AML law into practical industry guidance with quasi-legal status, as it is approved by HM Treasury","Applies only to casinos","Replaces the MLRs"], a: 1, why: "Courts and regulators take compliance with HMT-approved JMLSG Guidance into account — Parts I (core), II (sectoral), and III (specialist) are the industry handbook." },
+  { q: "In the NatWest / Fowler Oldfield case (December 2021):", opts: ["The customer was fined but the bank was not","The FCA brought its first criminal prosecution of a bank for AML failures: ~£365m deposited (about £264m in cash) with systems misreading cash as cheques and overreliance on the relationship manager","The case involved no cash deposits","The bank's monitoring worked as designed"], a: 1, why: "Lessons: record risk assessments accurately, treat high-cash customers as high risk, challenge front-office explanations, and ensure monitoring rules and QA actually detect the risk." },
+  { q: "The Joint Money Laundering Intelligence Taskforce (JMLIT) is:", opts: ["A private bank lobbying group","A public-private partnership within the NECC where 40+ financial institutions, the FCA, CIFAS, and law enforcement exchange and analyze intelligence","The UK's sanctions authority","A firm of solicitors"], a: 1, why: "JMLIT has supported hundreds of investigations, arrests, and account identifications — the UK's flagship AML public-private partnership." },
+]},
+{ name: "CAMS Exam Essentials", dom: "X", qs: [
+  { q: "The CAMS examination consists of:", opts: ["60 questions in 2 hours","120 multiple choice and multiple selection questions in 3.5 hours, with a passing score of 75","200 essay questions over two days","An oral interview"], a: 1, why: "120 questions, 3.5 hours, pass mark 75 — delivered through Pearson VUE test centers or online proctoring." },
+  { q: "The four CAMS exam domains and weights are:", opts: ["All domains weighted equally at 25%","Risks & Methods (30%), Global AFC Frameworks (20%), Building an AFC Compliance Program (30%), Tools & Technologies (20%)","Law (50%) and Practice (50%)","Weights are secret"], a: 1, why: "The blueprint weights study priorities: the two 30% domains — risks/methods and compliance programs — deserve the most preparation time." },
+  { q: "Regarding guessing on the CAMS exam:", opts: ["Wrong answers are penalized, so leave blanks","There is no penalty for guessing — answer every question to maximize your chances","Blank answers earn partial credit","Guessing triggers a review"], a: 1, why: "The handbook is explicit: no penalty for guessing, so never leave a question unanswered." },
+  { q: "If a candidate fails the CAMS exam, the retake waiting periods are:", opts: ["No waiting period ever","30 days after the first attempt, 60 days after the second, and 90 days after the third or later attempts","One year after any failure","Retakes are not permitted"], a: 1, why: "The retake policy escalates: 30, then 60, then 90 days — plus a new authorization fee." },
+  { q: "CAMS eligibility requires 40 credits, which can come from:", opts: ["Only a law degree","Education (10–40 by degree level), work experience (10 per year), and financial-crime-related training (1 per hour)","Bank account balances","Letters of recommendation only"], a: 1, why: "Credits combine education, experience, and training; active ACAMS membership is also required to sit the exam and hold the credential." },
+  { q: "To maintain the CAMS credential, certificants must:", opts: ["Do nothing after passing","Earn 60 recertification credits over each three-year cycle (at least 12 from ACAMS training) and maintain ACAMS membership","Retake the exam every year","Publish a book"], a: 1, why: "Recertification: 60 credits per 3-year cycle, minimum 12 ACAMS-provided, submitted with the application by the deadline — or the credential lapses." },
+]}
+];
+
+const DOMAIN_LABELS = { A: "Risks & Methods (30%)", B: "Global Frameworks (20%)", C: "Compliance Program (30%)", D: "Tools & Technology (20%)", E: "UK Elective", X: "Exam Logistics" };
+const MOCK_COUNTS = { A: 12, B: 8, C: 12, D: 8 };
+
+let sessionTitle = "";
+let lastMode = null;
+let queue = [];
+let idx = 0;
+let score = 0;
+let moduleStats = {};
+let wrongAnswers = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildHome() {
+  const list = document.getElementById("moduleList");
+  list.innerHTML = "";
+  let total = 0;
+  MODULES.forEach((m, i) => {
+    total += m.qs.length;
+    const div = document.createElement("div");
+    div.className = "card mode-card";
+    div.onclick = () => startModule(i);
+    div.innerHTML = '<span class="chip">' + DOMAIN_LABELS[m.dom] + "</span><h2>" + m.name +
+      "</h2><p>" + m.qs.length + " unique questions</p>";
+    list.appendChild(div);
+  });
+  document.getElementById("allCount").textContent =
+    "All " + total + " unique questions in the bank, module by module — complete coverage of the study materials in one long session.";
+}
+
+function tagQuestions(m) {
+  return m.qs.map(q => ({ ...q, mod: m.name, dom: m.dom }));
+}
+
+function startModule(i) {
+  sessionTitle = MODULES[i].name;
+  lastMode = () => startModule(i);
+  beginSession(shuffle(tagQuestions(MODULES[i])));
+}
+
+function startMock() {
+  sessionTitle = "Mock Exam (blueprint-weighted)";
+  lastMode = startMock;
+  let pool = [];
+  Object.keys(MOCK_COUNTS).forEach(dom => {
+    const domQs = MODULES.filter(m => m.dom === dom).flatMap(tagQuestions);
+    pool = pool.concat(shuffle(domQs).slice(0, MOCK_COUNTS[dom]));
+  });
+  beginSession(shuffle(pool));
+}
+
+function startAll() {
+  sessionTitle = "Full Material Review";
+  lastMode = startAll;
+  beginSession(MODULES.flatMap(m => shuffle(tagQuestions(m))));
+}
+
+function beginSession(items) {
+  queue = items;
+  idx = 0;
+  score = 0;
+  moduleStats = {};
+  wrongAnswers = [];
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("play").classList.remove("hidden");
+  renderQuestion();
+  window.scrollTo({ top: 0 });
+}
+
+function renderQuestion() {
+  const item = queue[idx];
+  document.getElementById("bar").style.width = (idx / queue.length * 100) + "%";
+  document.getElementById("qMeta").textContent =
+    sessionTitle + " · Question " + (idx + 1) + " of " + queue.length + " · " + item.mod;
+  document.getElementById("qStem").textContent = item.q;
+
+  const optsDiv = document.getElementById("opts");
+  optsDiv.innerHTML = "";
+  item.opts.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = String.fromCharCode(65 + i) + ".  " + text;
+    b.onclick = () => answer(i, b);
+    optsDiv.appendChild(b);
+  });
+
+  const ex = document.getElementById("explain");
+  ex.style.display = "none";
+  ex.className = "explain";
+  document.getElementById("nextBtn").classList.add("hidden");
+}
+
+function answer(i, btn) {
+  const item = queue[idx];
+  const buttons = document.querySelectorAll("#opts .opt");
+  buttons.forEach(b => b.disabled = true);
+  buttons[item.a].classList.add("correct");
+
+  if (!moduleStats[item.mod]) moduleStats[item.mod] = { right: 0, total: 0 };
+  moduleStats[item.mod].total++;
+
+  const ex = document.getElementById("explain");
+  if (i === item.a) {
+    score++;
+    moduleStats[item.mod].right++;
+    ex.classList.add("good");
+    ex.innerHTML = "<strong>✅ Correct</strong>" + item.why;
+  } else {
+    btn.classList.add("wrong");
+    ex.classList.add("bad");
+    ex.innerHTML = "<strong>❌ Not quite — the answer is " + String.fromCharCode(65 + item.a) + "</strong>" + item.why;
+    wrongAnswers.push({ item, chosen: i });
+  }
+  ex.style.display = "block";
+
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.textContent = idx + 1 < queue.length ? "Next question →" : "See results →";
+  nextBtn.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx < queue.length) {
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    showResults(queue.length);
+  }
+}
+
+function quitToResults() {
+  const answered = Object.values(moduleStats).reduce((s, m) => s + m.total, 0);
+  if (answered === 0) { goHome(); return; }
+  showResults(answered);
+}
+
+function showResults(answeredCount) {
+  document.getElementById("play").classList.add("hidden");
+  document.getElementById("results").classList.remove("hidden");
+
+  const pct = Math.round(score / answeredCount * 100);
+  document.getElementById("scoreBig").textContent = pct + "%";
+
+  const passTag = document.getElementById("passTag");
+  if (pct >= 75) {
+    passTag.textContent = "✅ At or above the CAMS pass mark of 75";
+    passTag.className = "pass-tag pass";
+  } else {
+    passTag.textContent = "⚠️ Below the CAMS pass mark of 75 — keep drilling";
+    passTag.className = "pass-tag fail";
+  }
+  document.getElementById("scoreSub").textContent =
+    score + " of " + answeredCount + " correct — " + sessionTitle;
+
+  const bd = document.getElementById("domainBreakdown");
+  bd.innerHTML = "";
+  Object.keys(moduleStats).forEach(mod => {
+    const s = moduleStats[mod];
+    const row = document.createElement("div");
+    row.className = "domain-row";
+    row.innerHTML = "<span>" + mod + "</span><span class='domain-score'>" + s.right + " / " + s.total + "</span>";
+    bd.appendChild(row);
+  });
+
+  const reviewWrap = document.getElementById("reviewWrap");
+  const reviewList = document.getElementById("reviewList");
+  reviewList.innerHTML = "";
+  if (wrongAnswers.length) {
+    reviewWrap.classList.remove("hidden");
+    wrongAnswers.forEach(w => {
+      const d = document.createElement("div");
+      d.className = "review-item";
+      d.innerHTML =
+        '<div class="rq">' + w.item.q + "</div>" +
+        '<div class="ra wrongtxt">Your answer: ' + String.fromCharCode(65 + w.chosen) + ". " + w.item.opts[w.chosen] + "</div>" +
+        '<div class="ra righttxt">Correct: ' + String.fromCharCode(65 + w.item.a) + ". " + w.item.opts[w.item.a] + "</div>" +
+        '<div class="rwhy">' + w.item.why + "</div>";
+      reviewList.appendChild(d);
+    });
+  } else {
+    reviewWrap.classList.add("hidden");
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function restartSame() { if (lastMode) lastMode(); }
+
+function goHome() {
+  document.getElementById("play").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+  window.scrollTo({ top: 0 });
+}
+
+buildHome();
+</script>
+</body>
+</html>
