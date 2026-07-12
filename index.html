@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACAMS Case File — Exam Prep</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #1a2332;
+    --muted: #5a6a80;
+    --accent: #0e5a8a;
+    --accent-ink: #ffffff;
+    --line: #dde4ec;
+    --good: #1a7f4e;
+    --good-bg: #e8f5ee;
+    --bad: #b3352e;
+    --bad-bg: #fbeceb;
+    --chip: #e8eef5;
+    --scenario-bg: #eef3f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161d;
+      --card: #1c232e;
+      --ink: #e8edf4;
+      --muted: #94a3b8;
+      --accent: #4da3d8;
+      --accent-ink: #0e1620;
+      --line: #2c3745;
+      --good: #4ecb8d;
+      --good-bg: #17301f;
+      --bad: #f08a84;
+      --bad-bg: #3a1f1d;
+      --chip: #263140;
+      --scenario-bg: #202a37;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: 1.6rem; letter-spacing: 0.2px; }
+  header p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+  .mode-card { cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
+  .mode-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .mode-card h2 { font-size: 1.15rem; margin-bottom: 6px; }
+  .mode-card p { color: var(--muted); font-size: 0.92rem; }
+  .chip {
+    display: inline-block;
+    background: var(--chip);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .scenario {
+    background: var(--scenario-bg);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 0.95rem;
+  }
+  .scenario strong { display: block; margin-bottom: 6px; }
+  .progress-track {
+    height: 6px;
+    background: var(--line);
+    border-radius: 999px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    width: 0;
+    transition: width 0.25s ease;
+  }
+  .q-meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+  .q-stem { font-size: 1.05rem; font-weight: 600; margin-bottom: 16px; }
+  .opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--card);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.1s ease;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--good); background: var(--good-bg); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .explain {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 0.92rem;
+    display: none;
+  }
+  .explain.good { background: var(--good-bg); border: 1px solid var(--good); }
+  .explain.bad { background: var(--bad-bg); border: 1px solid var(--bad); }
+  .explain strong { display: block; margin-bottom: 4px; }
+  .btn {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 26px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+  }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .score-big { font-size: 2.6rem; font-weight: 700; text-align: center; margin: 10px 0 4px; }
+  .score-sub { text-align: center; color: var(--muted); margin-bottom: 20px; }
+  .domain-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.92rem;
+  }
+  .domain-row:last-child { border-bottom: none; }
+  .domain-score { font-weight: 700; white-space: nowrap; }
+  .hidden { display: none; }
+  footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 ACAMS Case File — Exam Prep</h1>
+    <p>Scenario-based practice for the CAMS certification exam</p>
+  </header>
+
+  <!-- Home screen -->
+  <section id="home">
+    <div class="card mode-card" onclick="startMode('case')">
+      <span class="chip">Case Files</span>
+      <h2>🗂️ Investigate the Case Files</h2>
+      <p>Work through realistic AML investigation scenarios — a laundromat with suspicious deposits, a politically exposed client, trade-based laundering and more — and answer the questions an analyst would face.</p>
+    </div>
+    <div class="card mode-card" onclick="startMode('quiz')">
+      <span class="chip">Quick Quiz</span>
+      <h2>⚡ Rapid-Fire Quiz</h2>
+      <p>Standalone multiple-choice questions across all four CAMS exam domains, with an explanation after every answer.</p>
+    </div>
+    <div class="card mode-card" onclick="startMode('exam')">
+      <span class="chip">Full Mix</span>
+      <h2>🎓 Full Mixed Session</h2>
+      <p>Every case file plus every quiz question in one sitting — the closest thing to a full practice run.</p>
+    </div>
+  </section>
+
+  <!-- Quiz screen -->
+  <section id="play" class="hidden">
+    <div class="progress-track"><div class="progress-fill" id="bar"></div></div>
+    <div id="scenarioBox"></div>
+    <div class="card">
+      <div class="q-meta" id="qMeta"></div>
+      <div class="q-stem" id="qStem"></div>
+      <div id="opts"></div>
+      <div class="explain" id="explain"></div>
+      <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">Next question →</button>
+    </div>
+  </section>
+
+  <!-- Results screen -->
+  <section id="results" class="hidden">
+    <div class="card">
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-sub" id="scoreSub"></div>
+      <div id="domainBreakdown"></div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn" onclick="restartSame()">Try again</button>
+        <button class="btn ghost" onclick="goHome()">Back to menu</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Study aid only — not affiliated with ACAMS. Good luck on your exam! 🍀</footer>
+</div>
+
+<script>
+const DOMAINS = {
+  d1: "Risks & Methods of ML/TF",
+  d2: "International Standards",
+  d3: "AML/CFT Compliance Programs",
+  d4: "Investigations"
+};
+
+const CASE_FILES = [
+  {
+    title: "Case File 1 — The Cash-Intensive Laundromat",
+    scenario: "Sparkle Wash Laundromat opened a business account six months ago. Since then, employees of the owner have deposited cash at five different branches, always in amounts between $8,500 and $9,800, several times a week. Reported revenue is far higher than comparable laundromats in the area, and when the relationship manager asked about the deposit pattern, the owner became evasive and threatened to close the account.",
+    questions: [
+      {
+        d: "d1",
+        q: "Depositing illicit cash into the banking system, as seen here, corresponds to which stage of money laundering?",
+        opts: ["Integration", "Layering", "Placement", "Structuring"],
+        a: 2,
+        why: "Placement is the first stage — physically introducing criminal proceeds into the financial system. Layering and integration come later; structuring is a technique, not a stage."
+      },
+      {
+        d: "d1",
+        q: "Using multiple people to make many cash deposits just under the reporting threshold is best described as:",
+        opts: ["Wire stripping", "Smurfing (structuring)", "Trade-based money laundering", "Round-tripping"],
+        a: 1,
+        why: "Smurfing is a form of structuring where multiple individuals ('smurfs') split cash into sub-threshold deposits to evade currency transaction reporting requirements."
+      },
+      {
+        d: "d4",
+        q: "Given the pattern and the owner's evasive response, what is the most appropriate next step for the bank?",
+        opts: [
+          "Warn the customer that a report will be filed unless the activity stops",
+          "Close the account immediately and return the funds in cash",
+          "File a suspicious activity report without informing the customer",
+          "Wait until deposits exceed the reporting threshold in a single transaction"
+        ],
+        a: 2,
+        why: "The bank should file a SAR/STR and must never tip off the customer — disclosing that a report has been or will be filed is prohibited and can be a criminal offence."
+      }
+    ]
+  },
+  {
+    title: "Case File 2 — Trade Winds Import/Export",
+    scenario: "Trade Winds Ltd. imports electronics. A review finds invoices from a related overseas supplier priced at roughly three times market value, shipping documents for containers a freight forwarder says were never loaded, and payments routed through an intermediary company in a jurisdiction with strong bank secrecy.",
+    questions: [
+      {
+        d: "d1",
+        q: "Paying a related overseas supplier three times the market price for goods is an example of which technique?",
+        opts: ["Under-invoicing", "Over-invoicing", "Black market peso exchange", "Cuckoo smurfing"],
+        a: 1,
+        why: "Over-invoicing imports transfers extra value to the overseas seller — a classic trade-based money laundering method for moving money out of a country under the cover of legitimate trade."
+      },
+      {
+        d: "d1",
+        q: "The containers that were billed but never shipped are known as:",
+        opts: ["Transshipment goods", "Phantom (ghost) shipments", "Carousel trades", "Free-port transfers"],
+        a: 1,
+        why: "Phantom shipments involve payment against documents for goods that never existed or never moved — value transfers with no underlying trade at all."
+      },
+      {
+        d: "d4",
+        q: "Which check is most effective for detecting this kind of trade-based laundering?",
+        opts: [
+          "Confirming the customer's account balance covers each payment",
+          "Comparing invoice prices and shipment details against independent market and shipping data",
+          "Verifying the customer's incorporation documents are current",
+          "Screening only the customer's name against sanctions lists"
+        ],
+        a: 1,
+        why: "TBML detection hinges on testing the trade itself: do prices match market value, do documents match real vessel movements and container records? Account and incorporation checks won't reveal mispricing or phantom shipments."
+      }
+    ]
+  },
+  {
+    title: "Case File 3 — The Politically Exposed Client",
+    scenario: "A private banking prospect is the sister of a serving cabinet minister in a country ranked poorly for corruption. She wants to open an account in the name of a company registered in a secrecy jurisdiction, funded with an initial $4 million wire described only as 'family business proceeds.'",
+    questions: [
+      {
+        d: "d3",
+        q: "As a family member of a senior foreign official, the prospect should be treated as:",
+        opts: [
+          "A standard retail customer, since she holds no public office herself",
+          "A politically exposed person requiring enhanced due diligence",
+          "A prohibited customer who can never be onboarded",
+          "A domestic PEP subject only to simplified due diligence"
+        ],
+        a: 1,
+        why: "PEP treatment extends to family members and close associates of senior public officials. PEPs are not automatically prohibited, but they require enhanced due diligence — being a PEP is a risk factor, not an accusation."
+      },
+      {
+        d: "d3",
+        q: "Under FATF standards, opening this account requires, among other measures:",
+        opts: [
+          "Approval from senior management and measures to establish source of wealth and source of funds",
+          "Only standard identity verification, since the funds arrive by wire",
+          "A guarantee letter from the minister",
+          "Notification to the customer's home government"
+        ],
+        a: 0,
+        why: "FATF Recommendation 12 requires senior management approval, reasonable measures to establish source of wealth and source of funds, and enhanced ongoing monitoring for foreign PEP relationships."
+      },
+      {
+        d: "d3",
+        q: "'Source of wealth' differs from 'source of funds' in that source of wealth refers to:",
+        opts: [
+          "The bank from which the wire transfer was sent",
+          "How the customer acquired their total net worth over time",
+          "The specific account funding the transaction",
+          "The currency in which assets are denominated"
+        ],
+        a: 1,
+        why: "Source of funds is where the money in this transaction comes from; source of wealth is how the customer generated their overall wealth (career, business, inheritance). For PEPs you must take reasonable measures on both."
+      }
+    ]
+  },
+  {
+    title: "Case File 4 — Correspondent Concerns",
+    scenario: "Your bank provides correspondent services to Meridian Bank, located in a jurisdiction under increased FATF monitoring. Transaction review shows Meridian's account is being used by several other unidentified foreign banks to clear dollar payments, and Meridian has declined to say who those institutions are. One counterparty appears to have no physical offices in any country.",
+    questions: [
+      {
+        d: "d1",
+        q: "Other banks accessing your services through Meridian's correspondent account describes:",
+        opts: ["Payable-through accounts", "Nested (downstream) correspondent banking", "Hawala banking", "Concentration accounts"],
+        a: 1,
+        why: "Nesting occurs when a respondent bank lets other banks use its correspondent account, giving the correspondent no visibility into who is really behind the payments — a significant ML risk when the downstream users are unidentified."
+      },
+      {
+        d: "d2",
+        q: "A bank with no physical presence in any jurisdiction and no affiliation with a regulated group is called a:",
+        opts: ["Bridge bank", "Shelf bank", "Shell bank", "Agent bank"],
+        a: 2,
+        why: "Shell banks have no physical presence and no regulated parent. FATF standards and laws such as the USA PATRIOT Act prohibit maintaining correspondent relationships with shell banks — directly or indirectly."
+      },
+      {
+        d: "d3",
+        q: "What should your bank do about the shell-bank counterparty clearing through Meridian?",
+        opts: [
+          "Nothing, since the shell bank is not a direct customer",
+          "Ask Meridian to keep processing but flag the payments as low priority",
+          "Take steps to ensure its accounts are not used by shell banks, including restricting or exiting the relationship if needed",
+          "Report Meridian to its shareholders"
+        ],
+        a: 2,
+        why: "The prohibition on shell banks extends to indirect access. A correspondent must satisfy itself that respondents do not permit shell-bank use of their accounts, and must restrict or terminate relationships where that cannot be assured."
+      }
+    ]
+  },
+  {
+    title: "Case File 5 — The Crypto Off-Ramp",
+    scenario: "A personal account holder receives frequent transfers from a virtual asset exchange. Blockchain analytics show the incoming crypto passed through a mixing service shortly after leaving wallets linked to a darknet marketplace. The customer, a student with no declared income, then wires the money to a car dealership and a real estate escrow account.",
+    questions: [
+      {
+        d: "d1",
+        q: "Passing crypto through a mixer to obscure its origin before cashing out corresponds to which stage of laundering?",
+        opts: ["Placement", "Layering", "Integration", "Refining"],
+        a: 1,
+        why: "Layering is the process of separating funds from their criminal source through complex movements — mixers and tumblers exist precisely to break the audit trail on the blockchain."
+      },
+      {
+        d: "d1",
+        q: "Buying a car and real estate with the proceeds represents:",
+        opts: ["Placement", "Structuring", "Integration", "Micro-laundering"],
+        a: 2,
+        why: "Integration is the final stage: converting laundered funds into apparently legitimate assets like vehicles and property, making the wealth usable and hard to trace."
+      },
+      {
+        d: "d4",
+        q: "Which combination of facts most strongly supports filing a suspicious activity report here?",
+        opts: [
+          "The customer is young and uses cryptocurrency",
+          "Funds linked to a darknet market, use of a mixer, and activity inconsistent with the customer's profile",
+          "The use of wire transfers, which are inherently suspicious",
+          "The involvement of a car dealership"
+        ],
+        a: 1,
+        why: "Suspicion should rest on specific indicators: tainted source per analytics, deliberate obfuscation, and a transaction pattern wildly inconsistent with a student's profile. Using crypto or wires is not suspicious by itself."
+      }
+    ]
+  }
+];
+
+const QUIZ = [
+  { d: "d2", q: "The Financial Action Task Force (FATF) is best described as:",
+    opts: ["A global financial intelligence unit that receives suspicious transaction reports",
+           "An intergovernmental body that sets international AML/CFT standards (the 40 Recommendations)",
+           "A treaty court that prosecutes money launderers",
+           "A trade association for compliance officers"],
+    a: 1, why: "FATF sets the global standards — the 40 Recommendations — and evaluates countries against them. It does not receive STRs or prosecute anyone." },
+  { d: "d1", q: "The three stages of money laundering, in order, are:",
+    opts: ["Layering, placement, integration", "Placement, integration, layering", "Placement, layering, integration", "Structuring, layering, conversion"],
+    a: 2, why: "Illicit funds are placed into the financial system, layered through transactions to hide their origin, and integrated into the legitimate economy." },
+  { d: "d4", q: "'Tipping off' refers to:",
+    opts: ["Reporting a colleague's misconduct to the regulator",
+           "Informing a customer that a suspicious transaction report has been or may be filed about them",
+           "Paying gratuities to bank staff",
+           "Alerting law enforcement about suspicious activity"],
+    a: 1, why: "Disclosing to a customer (or third party) that an STR/SAR is filed or contemplated is prohibited in most jurisdictions and can carry criminal penalties, because it lets suspects destroy evidence or move funds." },
+  { d: "d3", q: "Enhanced due diligence (EDD) is required when:",
+    opts: ["Opening any new account", "The customer or relationship presents higher ML/TF risk", "A customer requests online banking", "An account has been dormant for a year"],
+    a: 1, why: "Under the risk-based approach, EDD applies to higher-risk situations — e.g. foreign PEPs, high-risk jurisdictions, complex ownership — while standard CDD applies to normal-risk customers." },
+  { d: "d3", q: "Under FATF standards, a 'beneficial owner' is:",
+    opts: ["The person listed as the account signatory",
+           "The natural person who ultimately owns or controls a customer or on whose behalf a transaction is conducted",
+           "Any shareholder of a company, regardless of stake",
+           "The company's registered agent"],
+    a: 1, why: "Beneficial ownership always traces back to a natural person with ultimate ownership or control — many regimes use a 25% ownership threshold as a starting indicator, but control matters too." },
+  { d: "d1", q: "Hawala is a money laundering risk primarily because it:",
+    opts: ["Charges higher fees than banks",
+           "Transfers value across borders based on trust, often leaving little or no formal transaction record",
+           "Is illegal in every country",
+           "Only operates in cash-free economies"],
+    a: 1, why: "Informal value transfer systems like hawala move value through trusted broker networks with minimal documentation, making funds hard to trace. They are legal and regulated in some jurisdictions." },
+  { d: "d1", q: "Removing or altering originator information from wire transfer messages is known as:",
+    opts: ["Wire stripping", "Netting", "Batch processing", "De-marking"],
+    a: 0, why: "Wire stripping deletes or alters identifying details (often to hide sanctioned parties or jurisdictions) and has led to major enforcement actions against banks." },
+  { d: "d2", q: "The Egmont Group is:",
+    opts: ["A network of financial intelligence units that share information internationally",
+           "The FATF's enforcement arm",
+           "A consortium of correspondent banks",
+           "A European sanctions authority"],
+    a: 0, why: "The Egmont Group connects national FIUs — the agencies that receive and analyze STRs — enabling secure cross-border information exchange." },
+  { d: "d1", q: "A key difference between terrorist financing and money laundering is that terrorist financing:",
+    opts: ["Never uses the banking system",
+           "Can involve funds from entirely legitimate sources",
+           "Always involves larger sums",
+           "Is not addressed by FATF standards"],
+    a: 1, why: "ML disguises the criminal origin of funds; TF is about the destination — funds may be raised legitimately (donations, salaries) and are often small, which makes detection harder." },
+  { d: "d3", q: "The four commonly cited pillars of an AML compliance program are internal policies/procedures/controls, a designated compliance officer, ongoing employee training, and:",
+    opts: ["A marketing plan", "Independent testing (audit) of the program", "Quarterly profit reviews", "An in-house legal team"],
+    a: 1, why: "Independent testing verifies the program actually works. (Customer due diligence is often described as a fifth pillar under the US CDD Rule.)" },
+  { d: "d3", q: "A 'shelf company' is best described as:",
+    opts: ["A company that only trades in physical goods",
+           "A pre-registered company that sat inactive and is sold on, giving instant corporate history",
+           "A company limited by guarantee",
+           "A licensed trust company"],
+    a: 1, why: "Shelf companies are aged, ready-made entities. Buyers acquire an entity that appears established, which can lend false credibility and obscure new ownership." },
+  { d: "d2", q: "When FATF places a jurisdiction on its 'high-risk jurisdictions subject to a call for action' list (the blacklist), financial institutions dealing with that jurisdiction should expect to apply:",
+    opts: ["Simplified due diligence", "No change in treatment", "Enhanced due diligence and, where called for, countermeasures", "An automatic ban on all personal remittances"],
+    a: 2, why: "FATF calls on members to apply EDD and, in the most serious cases, countermeasures proportionate to the risks arising from the jurisdiction." },
+  { d: "d4", q: "During an internal investigation, an employee suspects a transaction but decides not to look further to avoid confirming it. This is best described as:",
+    opts: ["Safe harbor", "Willful blindness", "Due diligence", "Materiality judgment"],
+    a: 1, why: "Willful blindness — deliberately avoiding knowledge of facts — can satisfy the knowledge element of money laundering offences in many jurisdictions. Suspicion must be escalated, not avoided." },
+  { d: "d4", q: "Which of the following is generally a legitimate protection for institutions and staff who file suspicious transaction reports in good faith?",
+    opts: ["Immunity from all future regulation", "Safe harbor from civil liability for the disclosure", "Exemption from record-keeping rules", "The right to inform the customer afterwards"],
+    a: 1, why: "Safe harbor provisions protect good-faith reporters from liability (e.g., breach-of-confidentiality claims). They do not permit tipping off or waive other obligations." },
+  { d: "d3", q: "Under the risk-based approach, an institution should:",
+    opts: ["Apply identical controls to every customer for fairness",
+           "Allocate stronger controls and resources to higher-risk customers, products, and geographies",
+           "Decline all customers from high-risk countries",
+           "Rely solely on transaction monitoring software"],
+    a: 1, why: "The RBA means identifying, assessing, and understanding risk, then applying controls proportionate to it — not uniform treatment or blanket de-risking." }
+];
+
+let mode = null;
+let queue = [];          // flattened question list: {caseTitle?, scenario?, d, q, opts, a, why}
+let idx = 0;
+let score = 0;
+let domainStats = {};    // d -> {right, total}
+
+function buildQueue(m) {
+  const items = [];
+  if (m === "case" || m === "exam") {
+    CASE_FILES.forEach(cf => {
+      cf.questions.forEach((qq, i) => {
+        items.push({ caseTitle: cf.title, scenario: cf.scenario, firstOfCase: i === 0, ...qq });
+      });
+    });
+  }
+  if (m === "quiz" || m === "exam") {
+    // shuffle quick-quiz questions for variety
+    const shuffled = [...QUIZ];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    shuffled.forEach(qq => items.push({ ...qq }));
+  }
+  return items;
+}
+
+function startMode(m) {
+  mode = m;
+  queue = buildQueue(m);
+  idx = 0;
+  score = 0;
+  domainStats = {};
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("play").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = queue[idx];
+  document.getElementById("bar").style.width = (idx / queue.length * 100) + "%";
+
+  const sb = document.getElementById("scenarioBox");
+  if (item.scenario) {
+    sb.innerHTML = '<div class="scenario"><strong>' + item.caseTitle + '</strong>' + item.scenario + '</div>';
+  } else {
+    sb.innerHTML = "";
+  }
+
+  document.getElementById("qMeta").textContent =
+    "Question " + (idx + 1) + " of " + queue.length + " · " + DOMAINS[item.d];
+  document.getElementById("qStem").textContent = item.q;
+
+  const optsDiv = document.getElementById("opts");
+  optsDiv.innerHTML = "";
+  item.opts.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = String.fromCharCode(65 + i) + ".  " + text;
+    b.onclick = () => answer(i, b);
+    optsDiv.appendChild(b);
+  });
+
+  const ex = document.getElementById("explain");
+  ex.style.display = "none";
+  ex.className = "explain";
+  document.getElementById("nextBtn").classList.add("hidden");
+}
+
+function answer(i, btn) {
+  const item = queue[idx];
+  const buttons = document.querySelectorAll("#opts .opt");
+  buttons.forEach(b => b.disabled = true);
+  buttons[item.a].classList.add("correct");
+
+  if (!domainStats[item.d]) domainStats[item.d] = { right: 0, total: 0 };
+  domainStats[item.d].total++;
+
+  const ex = document.getElementById("explain");
+  if (i === item.a) {
+    score++;
+    domainStats[item.d].right++;
+    ex.classList.add("good");
+    ex.innerHTML = "<strong>✅ Correct</strong>" + item.why;
+  } else {
+    btn.classList.add("wrong");
+    ex.classList.add("bad");
+    ex.innerHTML = "<strong>❌ Not quite — the answer is " + String.fromCharCode(65 + item.a) + "</strong>" + item.why;
+  }
+  ex.style.display = "block";
+
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.textContent = idx + 1 < queue.length ? "Next question →" : "See results →";
+  nextBtn.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx < queue.length) {
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById("play").classList.add("hidden");
+  document.getElementById("results").classList.remove("hidden");
+
+  const pct = Math.round(score / queue.length * 100);
+  document.getElementById("scoreBig").textContent = pct + "%";
+  let verdict;
+  if (pct >= 85) verdict = "Excellent — exam-ready form! 🏆";
+  else if (pct >= 70) verdict = "Solid pass territory — keep sharpening the weak domains. 💪";
+  else if (pct >= 50) verdict = "Getting there — review the explanations and go again. 📖";
+  else verdict = "A tough round — every explanation below the questions is study gold. 🔁";
+  document.getElementById("scoreSub").textContent =
+    score + " of " + queue.length + " correct. " + verdict;
+
+  const bd = document.getElementById("domainBreakdown");
+  bd.innerHTML = "";
+  Object.keys(DOMAINS).forEach(d => {
+    const s = domainStats[d];
+    if (!s) return;
+    const row = document.createElement("div");
+    row.className = "domain-row";
+    row.innerHTML = "<span>" + DOMAINS[d] + "</span><span class='domain-score'>" +
+      s.right + " / " + s.total + "</span>";
+    bd.appendChild(row);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function restartSame() { startMode(mode); }
+
+function goHome() {
+  document.getElementById("play").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
