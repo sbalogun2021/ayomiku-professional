@@ -15,3 +15,6 @@ Features:
 - Instant feedback with an explanation for every answer, plus a per-domain score breakdown
 
 Share the live link with anyone — it works on phones and desktops.
+
+The site is published with GitHub Pages from the `gh-pages` branch. To update the live app,
+edit `index.html` and push the change to `gh-pages`.
